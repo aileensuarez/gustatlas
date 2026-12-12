@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import express from 'express';
 import { closePool } from '../../core/backend/db/client.ts';
 import { startIngest } from '../../core/backend/ingest.ts';
+import { securityHeaders } from '../../core/backend/security.ts';
 
 try { process.loadEnvFile('.env'); } catch { /* no .env file: use the environment */ }
 
@@ -15,6 +16,7 @@ const app = express();
 const mounted = express.Router();
 app.disable('x-powered-by');
 if (process.env.TRUST_PROXY === 'loopback') app.set('trust proxy', 'loopback');
+app.use(securityHeaders({ development: dev }));
 
 if (dev) {
   const { createServer } = await import('vite');

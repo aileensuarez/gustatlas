@@ -2,6 +2,7 @@
 :root {
   color-scheme: light dark;
   --bg: #f3f6fb; --surface: #ffffff; --surface-2: #eef3f9; --line: #dbe4ef; --line-strong: #c3d0e0;
+  --field-border: #73849b;
   --ink: #0d1b2e; --muted: #5a6b80;
   --accent: #0a62c9; --accent-ink: #ffffff; --accent-soft: #e3eefc;
   --good: #0f7048; --good-bg: #ddf3e8; --warn: #8a5300; --warn-bg: #fdf0d2; --bad: #a5271f; --bad-bg: #fbe3e0;
@@ -16,6 +17,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #080f1a; --surface: #101b2b; --surface-2: #162439; --line: #22334a; --line-strong: #33496a;
+    --field-border: #637fa3;
     --ink: #e9f0f8; --muted: #9db0c6;
     --accent: #5aa9ff; --accent-ink: #06182e; --accent-soft: #14304f;
     --good: #67d6a4; --good-bg: #123a2c; --warn: #f2bf62; --warn-bg: #3c2e10; --bad: #ff9a90; --bad-bg: #44201d;
@@ -118,7 +120,7 @@ th .chip { margin-left: .5rem; }
 .button.small { min-height: 2.1rem; padding: 0 .8rem; font-size: .85rem; background: var(--accent-soft); color: var(--accent); }
 .button.small.danger { background: var(--bad-bg); color: var(--bad); }
 label { display: grid; gap: .35rem; font-size: .8rem; font-weight: 650; color: var(--muted); letter-spacing: .01em; }
-input, select { width: 100%; min-height: 2.6rem; padding: .5rem .75rem; background: var(--bg); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--r-sm); font-size: .95rem; }
+input, select { width: 100%; min-height: 2.6rem; padding: .5rem .75rem; background: var(--bg); color: var(--ink); border: 1px solid var(--field-border); border-radius: var(--r-sm); font-size: .95rem; }
 input::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); }
 input:focus, select:focus { border-color: var(--accent); outline-offset: 0; }
 label.check { display: flex; align-items: center; gap: .55rem; align-self: end; min-height: 2.6rem; font-size: .9rem; color: var(--ink); }

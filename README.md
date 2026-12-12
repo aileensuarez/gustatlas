@@ -68,3 +68,7 @@ For deployment below a domain, set `BASE_PATH` to the same absolute prefix durin
 History is pruned at startup and once a day during ingestion. `FORECAST_RETENTION_DAYS` defaults to 7, accepts 2–30, and keeps each model's newest snapshot even during an outage. Fetch-time snapshots are not the models' authoritative publication times. Demo interactions stay in the browser tab; background ingestion alone maintains the shared forecast data. See [verification](docs/VERIFICATION.md) for checked behavior and limits.
 
 Project rules for agents are in `AGENTS.md`.
+
+## Browser security
+
+Security headers cover pages, APIs, static assets and errors. The production CSP permits same-origin scripts, styles and browser requests, plus inline style attributes for score graphics. Development also permits Vite's inline scripts/styles and WebSocket connection. Geolocation remains available to this origin; camera and microphone are disabled. HTTPS requests get one-year HSTS when Express recognises the secure connection. Set `TRUST_PROXY=loopback` only behind a trusted loopback TLS proxy forwarding the original protocol. HSTS does not automatically cover other subdomains, and cross-origin isolation is not required by this application.
