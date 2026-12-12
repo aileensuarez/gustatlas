@@ -37,6 +37,7 @@ function head(state: State, path: string) {
 export function handler(template: string) {
   const router = express.Router();
   router.use(express.json(), express.urlencoded({ extended: false }));
+  router.use('/api', (_req, res, next) => { res.set('X-Robots-Tag', 'noindex, nofollow'); next(); });
 
   // Refuse changes sent from another website.
   // The sender must match this request's scheme, host and port, or the public SITE_URL (for HTTPS proxies).
