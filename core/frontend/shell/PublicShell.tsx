@@ -1,3 +1,4 @@
+import CopyrightYear from '../components/CopyrightYear';
 import { appPath } from '../../paths';
 import type { ReactNode } from 'react';
 import NavLinks, { type NavItem } from './NavLinks';
@@ -26,7 +27,7 @@ export default function PublicShell({ name, links, current, header, footer, chil
       <footer className="foot">
         {footer}
         <div className="foot-inner">
-          <p><strong>{name}</strong> compares four public weather models in real time.</p>
+          <p>© <CopyrightYear initialYear={new Date().getFullYear()} /> {name}</p>
           <div className="foot-attribution">
         <p className="foot-credit">Built by <a href="https://aileensuarez.dev">Aileen Suarez</a><span aria-hidden="true">·</span><a href="https://codigoai.dev">CodigoAi</a><span aria-hidden="true">·</span><a href="https://github.com/aileensuarez/gustatlas" target="_blank" rel="noopener noreferrer">Source ↗<span className="sr-only"> (opens in a new tab)</span></a></p>
           </div>
