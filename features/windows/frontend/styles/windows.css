@@ -1,0 +1,42 @@
+.window-list { display: grid; gap: .75rem; }
+.window-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem; align-items: center; padding: .9rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); transition: border-color .15s; }
+.window-item:hover { border-color: var(--line-strong); }
+.score { --tone: var(--warn); display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: 50%; background: conic-gradient(var(--tone) calc(var(--score) * 1%), var(--surface-2) 0); }
+.score.great { --tone: var(--good); } .score.good { --tone: var(--accent); }
+.score b { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 50%; background: var(--surface); font: 750 1.05rem var(--mono); }
+.window-body { display: grid; gap: .45rem; min-width: 0; }
+.window-when { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; font-size: 1.02rem; }
+.window-when span { display: inline-flex; align-items: center; gap: .4rem; font-family: var(--mono); font-size: .92rem; }
+.window-when span .icon { color: var(--accent); }
+.window-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; font-size: .85rem; }
+.window-item form { margin: 0; }
+
+.split { display: grid; gap: 2rem; align-items: start; }
+@media (min-width: 64rem) { .split { grid-template-columns: 21rem minmax(0, 1fr); } .rules { position: sticky; top: 5.2rem; } }
+.rules { display: grid; gap: 1rem; }
+.rules fieldset { margin: 0; padding: 1.1rem 1.15rem 1.2rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; min-width: 0; }
+.rules legend { display: inline-flex; align-items: center; gap: .5rem; padding: 0 .4rem; margin-left: -.4rem; font-weight: 700; font-size: .95rem; color: var(--ink); background: var(--surface); }
+.rules legend .icon { color: var(--accent); }
+.rules fieldset > label:first-of-type:nth-last-of-type(2), .rules .full { grid-column: 1 / -1; }
+.rules fieldset:first-of-type > label { grid-column: 1 / -1; }
+.rules .chip { margin-left: .5rem; }
+@media (max-width: 30rem) { .rules fieldset { grid-template-columns: 1fr; } }
+
+/* wide spots (the Overview) lay windows out in columns instead of stretching one row across the page */
+.window-list.cols { grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); }
+.window-list.cols .window-item { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.window-list.cols .score { width: 3.2rem; height: 3.2rem; }
+.window-list.cols .score b { width: 2.55rem; height: 2.55rem; font-size: .95rem; }
+
+/* Use the profile panel’s width instead of inheriting the narrow shared form cap. */
+.profile-form { max-width: none; }
+.profile-form .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 56rem) { .profile-form .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 36rem) { .profile-form .fields { grid-template-columns: minmax(0, 1fr); } }
+
+.window-item[data-saved] { border-color: var(--good); }
+.window-item .button.saved { background: var(--good-bg); color: var(--good); }
+.window-save-error { display: block; max-width: 16rem; margin-top: .5rem; color: var(--bad); font-size: .85rem; }
+.window-save-toast { position: fixed; z-index: 50; right: 1.25rem; bottom: 1.25rem; max-width: min(28rem, calc(100vw - 2.5rem)); pointer-events: none; }
+.window-save-toast .notice { margin: 0; box-shadow: var(--shadow); }
+@media (max-width: 48rem) { .window-save-toast { bottom: calc(5rem + env(safe-area-inset-bottom)); } }

@@ -1,0 +1,30 @@
+{
+  "id": "drift",
+  "enabled": true,
+  "requires": [],
+  "pages": [
+    {
+      "path": "/drift",
+      "label": "Drift",
+      "area": "public",
+      "component": "DriftPage",
+      "loader": "drift",
+      "nav": 50,
+      "indexable": false,
+      "icon": "icons/drift.svg"
+    }
+  ],
+  "slots": [
+    {
+      "name": "location.aside",
+      "component": "DriftLocationAside",
+      "order": 30
+    }
+  ],
+  "api": [
+    {
+      "path": "/api/drift",
+      "handler": "drift"
+    }
+  ]
+}

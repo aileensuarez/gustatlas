@@ -1,9 +1,10 @@
+import { basePath } from '../../core/paths';
 // In-place navigation: clicking a link swaps the page and keeps the menu and footer.
 // Anything it can't handle (files, other sites, a failed request) loads normally.
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import App, { type State } from './App';
-import type { Head } from './meta';
+import { pageTags, type Head } from './meta';
 
 function tag(selector: string, create: () => HTMLElement, value: string | null, attribute: string) {
   const found = document.head.querySelector(selector);
@@ -11,11 +12,19 @@ function tag(selector: string, create: () => HTMLElement, value: string | null, 
   (found ?? document.head.appendChild(create())).setAttribute(attribute, value);
 }
 
-function applyHead({ title, description, canonical }: Head) {
+function applyHead(head: Head) {
+  const { title, description, canonical } = head;
   document.title = title;
   const meta = (name: string) => () => Object.assign(document.createElement('meta'), { name });
   tag('meta[name="description"]', meta('description'), description, 'content');
   tag('meta[name="robots"]', meta('robots'), canonical ? null : 'noindex, nofollow', 'content');
+  for (const [attribute, key, content] of pageTags(head)) {
+    const create = () => { const el = document.createElement('meta'); el.setAttribute(attribute, key); return el; };
+    tag(`meta[${attribute}="${key}"]`, create, content, 'content');
+  }
+  // Structured data follows the page: replace it, or remove it on pages that have none.
+  document.head.querySelector('script[type="application/ld+json"]')?.remove();
+  if (head.jsonld) document.head.appendChild(Object.assign(document.createElement('script'), { type: 'application/ld+json', text: head.jsonld }));
   tag('link[rel="canonical"]', () => Object.assign(document.createElement('link'), { rel: 'canonical' }), canonical, 'href');
 }
 
@@ -56,7 +65,7 @@ export default function Router({ initial }: { initial: State }) {
       const link = (event.target as Element).closest?.('a[href]');
       if (!(link instanceof HTMLAnchorElement) || link.target || link.hasAttribute('download')) return;
       const url = new URL(link.href);
-      if (url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
+      if (url.origin !== location.origin || url.pathname.startsWith(basePath + '/api/') || (basePath && url.pathname !== basePath && !url.pathname.startsWith(basePath + '/'))) return;
       if (url.hash && url.pathname + url.search === shown) return; // same page: let the browser scroll
       event.preventDefault();
       show(url, url.href !== location.href);

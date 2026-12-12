@@ -1,70 +1,70 @@
-# pern
+# GustAtlas: Multi-Model Weather Forecast Comparison
 
-A skeleton for building a website or web app with an AI coding agent. It gives you and your agent a shared map of where everything goes, so a project stays organized as it grows. Nothing is prebuilt: no theme, no content, no features. Tell your agent what to build.
-
-It keeps code in the right place. It doesn't check that the code works or is secure, so review what gets built.
-
-**Stack:** PostgreSQL (`pg`), Express, React, Node.js 24+, in TypeScript, built with Vite. Pages are rendered on the server. Four runtime dependencies, no UI library or ORM.
-
-**Build tool:** Vite comes set up. You can replace it: change `app/backend/server.ts`, `vite.config.ts`, the build commands in `package.json` and the `vite/client` type in `tsconfig.json`. `core/` and `features/` stay as they are.
-
-## Structure
-
-```
-app/        wiring only: server, page rendering, menu, sitemap, error messages
-core/       the project's essentials (home, products, checkout...) plus shared plumbing
-features/   optional extras, one folder each (a payment method, reviews, a blog)
-scripts/    new, remove, replace, switch, migrate, check
-```
-
-- **Core** is what the project can't work without. It works on its own.
-- **Features** can be added, removed, turned off or swapped. They use core; core never uses them. A feature fills slots that core pages offer.
-- Core and every feature have the same shape: `manifest.json`, `frontend/`, `backend/` (with `db/migrations`). The manifest creates the pages, menu links, icons and slot content, so nothing is wired by hand.
-- Why: files have assigned places, changes stay inside one folder, parts can be removed or replaced safely, and people can work on separate features without conflicts. The build checks these rules.
+Live multi-model weather: hourly forecasts from four weather models side by side, how much they disagree, the best windows for outdoor activities, and how forecasts drift between runs. Real data from [Open-Meteo](https://open-meteo.com) (no API key). Built on the PERN starter: PostgreSQL, Express, React (Vite, TypeScript), Node.js 24+.
 
 ## Run
 
-Needs Node.js 24 or newer, and PostgreSQL once you store data.
+Needs Node.js 24+ and PostgreSQL.
 
 ```bash
-git clone https://github.com/codigoai-dev/starter-project-pern.git
-cd starter-project-pern
 npm install
-npm run dev
+cp .env.example .env      # set DATABASE_URL to your PostgreSQL database
+npm run migrate           # creates tables, seeds 9 real locations and 5 activities
+npm run dev               # http://localhost:3000
 ```
 
-Open http://localhost:3000 for a short manual page (`welcome.html`). Delete it when you build the home page. For production: `npm run build`, then `npm run start`.
+Demo mode is enabled by default (`IS_DEMO=true` in `.env.example`): visitors can still add places, profiles and saved windows, but these stay in their own browser tab (never the database) and vanish when it closes. The starter places and profiles stay for everyone. Saving a ranked window keeps the current page and filters, shows a brief confirmation, and marks the window Saved. Click Saved again to remove it without leaving the ranking page. Demo saves survive reloads in the same tab; a blocked browser store reports an error instead of claiming success.
 
-Behind a proxy that handles HTTPS, set `SITE_URL` to the public address, or form posts to your API are refused.
+On startup the server fetches live forecasts for every location, then refreshes hourly (`REFRESH_MINUTES`, minimum 15; `INGEST=off` stops it). Production: `npm run build`, then `npm run start`. Tests: `npm test`.
 
-## Add things
+## What is where
 
-```bash
-npm run new -- core products products   # a core page
-npm run new -- pay-card --slot checkout.payment   # a feature that fills a slot
-npm run new -- docs docs                # a feature with a public page
-npm run remove -- docs                  # remove a feature cleanly
-```
+| Page | What it shows |
+| --- | --- |
+| `/` Overview | Next 24 hours per location, best windows this week |
+| `/locations`, `/locations/<slug>` | Find cities, add or remove your own locations; 72-hour chart with the model range and each model's numbers |
+| `/windows` | Window ranker with your own limits (wind, gusts, rain, temperature, cloud, daylight) |
+| `/models` | Spread between the four models, hour by hour |
+| `/drift` | How the same hour was forecast by older vs newer stored runs |
+| `/profiles` | Activity profiles (ready-made and custom) and saved windows |
 
-Turn a feature off with `"enabled": false` in its manifest. Upgrade one beside the working version with `npm run replace` and `npm run switch`.
+- `core/`: locations, forecast storage, Open-Meteo client, ingestion, overview and location pages.
+- `features/spread`, `features/windows`, `features/drift`: the three add-ons, each removable (`npm run remove`).
+- Schema: `locations`, `forecast_runs` (one row per model run, unique per location, model and issue time), `hourly_forecasts` (unique per run and hour), `activity_profiles`, `saved_windows`. Migrations are in each folder's `backend/db/migrations`.
+- API: `GET /api/cities?q=city`, `GET /api/locations`, `GET /api/forecast/<slug>`, `GET /api/spread`, `GET /api/windows`, `GET /api/drift`, `GET/POST /api/profiles`, `POST /api/saved-windows`.
 
-## Database
+## Find weather for your location
 
-```bash
-cp .env.example .env     # edit DATABASE_URL if yours differs
-npm run migrate          # creates tables and loads any sample data
-```
+Use **Use my location** on Overview to fetch weather for the browser-provided coordinates, rounded to two decimals. It does not substitute the nearest starter city. Browser permission and device Location Services must both be available; city search works when geolocation cannot obtain a position.
 
-No PostgreSQL yet? Install it from postgresql.org, or with Docker: `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=app postgres`.
+Search by city name (optionally followed by a country), then select the matching city/region. Search is also available on Locations; manual coordinate entry remains available there.
 
-## Where things go
+In demo mode, additions and the selected location stay in sessionStorage for that tab. Forecasts are fetched using the existing transient weather cache, not inserted into PostgreSQL. City names and rounded/device or selected-city coordinates travel to the server and Open-Meteo for lookup; this is disclosed in the UI. Personal location URLs stay noindex and out of the sitemap. Clear selection removes the highlighted choice; remove an added location from Locations to remove its tab entry. Normal shared mode adds new selections through the existing location API instead.
 
-- Site name, description, private mode: `core/site.ts` (`mode: 'private'` keeps the whole project out of search engines).
-- Colors, fonts, spacing, error-page look: `core/frontend/styles/theme.css`.
-- Menu and footer markup: `core/frontend/shell/`.
-- Fixed text or data: `content/` in the module. Tests: `*.test.ts` beside the code.
-- Agents: read `AGENTS.md`.
+City search uses [Open-Meteo geocoding](https://open-meteo.com/en/docs/geocoding-api), based on GeoNames, with bounded results, input length, timeout, cache and in-process rate limits. No new runtime package or IP-based geolocation service is used. Production request logging should omit personal location query strings; transient cache entries last up to 15 minutes or until bounded-cache eviction.
 
-## License
+## How it works
 
-MIT, see `LICENSE`. Made by Aileen Suarez. See more at [codigoai.dev](https://codigoai.dev).
+- A run is one model's forecast at fetch time. Identical data adds no run, so storage grows only when a model publishes something new.
+- Fetches are sequential, with pauses and backoff on rate limits.
+- Spread is the gap between the highest and lowest model per hour. Window scores use the median of the models, the weakest limit, a penalty where models disagree, and daylight.
+- Drift needs time: it appears once a model has published a newer run covering an hour already stored. History is not backfilled.
+- With IS_DEMO=false, additions and removals affect the shared database without sign-in. Use IS_DEMO=true for the public showcase; add authorization before exposing shared editing.
+
+## Data and credit
+
+Forecasts by Open-Meteo.com, licensed CC BY 4.0, free for non-commercial use (shown in the site footer). Models: ECMWF IFS, NOAA GFS, DWD ICON, Environment Canada GEM.
+
+## Origin and public release
+
+Derived from [CodigoAi’s PERN starter](https://github.com/codigoai-dev/starter-project-pern), with the original Git history retained. [PERN starter details](https://codigoai.dev/library/stacks/pern). Built by [Aileen Suarez](https://aileensuarez.dev).
+
+Public source: [GustAtlas on GitHub](https://github.com/aileensuarez/gustatlas). [Try the multi-model weather demo](https://codigoai.dev/projects/gustatlas) or read the [engineering notes](https://codigoai.dev/notes/gustatlas).
+
+Set `SITE_URL` to the domain origin and `SITE_MODE=public` when publishing. Maintained location pages are indexable; custom locations and personal/filter tools are excluded. Metadata, social cards, structured data and sitemap URLs are server-rendered. Localhost and `.test` previews remain noindex automatically.
+
+For deployment below a domain, set `BASE_PATH` to the same absolute prefix during **build and runtime**, such as `/weather`. Leave it empty for a standalone site. The HTTP server binds `HOST=127.0.0.1` by default; change it explicitly when your hosting platform requires another interface. Host-specific showcase controls are maintained outside this repository.
+
+History is pruned at startup and once a day during ingestion. `FORECAST_RETENTION_DAYS` defaults to 7, accepts 2–30, and keeps each model's newest snapshot even during an outage. Fetch-time snapshots are not the models' authoritative publication times. Demo interactions stay in the browser tab; background ingestion alone maintains the shared forecast data. See [verification](docs/VERIFICATION.md) for checked behavior and limits.
+
+Project rules for agents are in `AGENTS.md`.

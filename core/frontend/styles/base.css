@@ -38,5 +38,3 @@ input, select, textarea, button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-
-.nav-icon svg { width: 1em; height: 1em; margin-right: .4em; vertical-align: -.125em; }

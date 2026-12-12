@@ -1,3 +1,4 @@
+import { appPath } from '../../paths';
 import type { ReactNode } from 'react';
 
 type Props = { code: number | string; title: string; message: string; children?: ReactNode };
@@ -10,7 +11,7 @@ export default function ErrorPage({ code, title, message, children }: Props) {
       <p className="error-code">{code}</p>
       <h1>{title}</h1>
       <p>{message}</p>
-      {children ?? <p><a href="/">Back to the home page</a></p>}
+      {children ?? <p><a href={appPath("/")}>Back to the home page</a></p>}
     </main>
   );
 }

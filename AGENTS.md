@@ -1,6 +1,6 @@
-# pern: agent guide
+# gustatlas: agent guide
 
-PostgreSQL + Express + React (server-rendered by Vite) + Node, in TypeScript. A skeleton: a map of where files go, not a prebuilt product. No theme, content or feature is included; add only what this user needs. The architecture is decided and wired: don't redesign it. Generate files, then write the code inside them. Read only the modules you're working on and what they import; inspect `scripts/` only when changing or troubleshooting the tooling.
+PostgreSQL + Express + React (server-rendered by Vite) + Node, in TypeScript. A working weather atlas derived from the PERN starter. Core owns maintained locations, forecasts, ingestion and shared UI; optional spread, windows and drift modules extend it. The architecture is decided and wired: don't redesign it. Generate files, then write the code inside them. Read only the modules you're working on and what they import; inspect `scripts/` only when changing or troubleshooting the tooling.
 
 ## Architecture contract
 - `app/`: wiring only.
@@ -119,6 +119,7 @@ Only when yours can't work without it, or uses its data.
 | Shared colors, type, basics | `core/frontend/styles/theme.css` |
 | Menu, footer, sidebar markup | `core/frontend/shell/` |
 | Home page | Delete `welcome.html` (the bare-project manual), then `npm run new -- core home --path /`; offer slots there |
+| Share image, icons, manifest | `public/` (1200×630 `social.png`); set `site.image` in `core/site.ts` |
 | Sitemap URLs for `[slug]` pages | `extra` in `app/sitemap.ts` |
 | Signed-in user (`user` in pages and loaders) | `app/session.ts`, calling your login feature |
 | Error pages (404, 401, 403, 500) | Messages in `app/frontend/App.tsx`, markup in `core/frontend/shell/ErrorPage.tsx`. Style `.error-page` and `.error-code` in `theme.css`. Keep messages fixed; never show error details |
@@ -138,7 +139,7 @@ SEO, semantics and security apply even when the user never mentions them. The st
 - Free by default: no paid or third-party service or script unless asked. No unneeded dependencies or duplicate code. Delete what you don't use.
 
 ## 5. Design
-The starter has no look of its own, on purpose. Design one for this product; aim for a polished commercial product:
+GustAtlas already has a weather-dashboard design. Preserve its typography, palette, spacing and components when extending it; redesign only when asked:
 - A clear direction with its own palette, type scale, spacing, depth and accent. Light, dark or both.
 - Strong hierarchy: marketing pages need a real hero and varied sections; app screens need density and clear states.
 - Style hover, focus, active, empty, loading and error states. No raw browser controls.

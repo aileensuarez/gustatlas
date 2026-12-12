@@ -1,0 +1,61 @@
+{
+  "id": "windows",
+  "enabled": true,
+  "requires": [],
+  "pages": [
+    {
+      "path": "/windows",
+      "label": "Windows",
+      "area": "public",
+      "component": "WindowsPage",
+      "loader": "windows",
+      "nav": 30,
+      "indexable": false,
+      "icon": "icons/windows.svg"
+    },
+    {
+      "path": "/profiles",
+      "label": "Preferences",
+      "area": "public",
+      "component": "ProfilesPage",
+      "loader": "profiles",
+      "nav": 60,
+      "indexable": false,
+      "icon": "icons/profiles.svg"
+    }
+  ],
+  "slots": [
+    {
+      "name": "overview.after",
+      "component": "BestWindows",
+      "order": 10
+    },
+    {
+      "name": "location.aside",
+      "component": "LocationWindows",
+      "order": 10
+    }
+  ],
+  "api": [
+    {
+      "path": "/api/windows",
+      "handler": "windows"
+    },
+    {
+      "path": "/api/profiles",
+      "handler": "profiles"
+    },
+    {
+      "path": "/api/profiles/[id]/delete",
+      "handler": "profile-delete"
+    },
+    {
+      "path": "/api/saved-windows",
+      "handler": "saved-windows"
+    },
+    {
+      "path": "/api/saved-windows/[id]/delete",
+      "handler": "saved-window-delete"
+    }
+  ]
+}

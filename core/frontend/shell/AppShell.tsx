@@ -1,3 +1,4 @@
+import { appPath } from '../../paths';
 import type { ReactNode } from 'react';
 import NavLinks, { type NavItem } from './NavLinks';
 
@@ -9,7 +10,7 @@ export default function AppShell({ name, links, current, footer, children }: Pro
     <div className="app">
       <aside className="side">
         <nav aria-label="App">
-          <a className="brand" href="/">{name}</a>
+          <a className="brand" href={appPath("/")}>{name}</a>
           <NavLinks links={links} current={current} />
         </nav>
         {footer}

@@ -3,13 +3,18 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import express from 'express';
+import { closePool } from '../../core/backend/db/client.ts';
+import { startIngest } from '../../core/backend/ingest.ts';
 
 try { process.loadEnvFile('.env'); } catch { /* no .env file: use the environment */ }
 
 const dev = process.argv.includes('--dev');
 const port = Number(process.env.PORT ?? 3000);
+const basePath = (process.env.BASE_PATH ?? '').replace(/\/$/, '');
 const app = express();
+const mounted = express.Router();
 app.disable('x-powered-by');
+if (process.env.TRUST_PROXY === 'loopback') app.set('trust proxy', 'loopback');
 
 if (dev) {
   const { createServer } = await import('vite');
@@ -26,9 +31,10 @@ if (dev) {
     }
   });
 } else {
-  app.use(express.static('dist/client', { index: false }));
+  mounted.use(express.static('dist/client', { index: false }));
   const { handler } = await import(pathToFileURL(resolve('dist/server/handler.js')).href);
-  app.use(handler(readFileSync('dist/client/index.html', 'utf8')));
+  mounted.use(handler(readFileSync('dist/client/index.html', 'utf8')));
+  app.use(basePath || '/', mounted);
 }
 
 app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
@@ -36,4 +42,23 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
   res.status(500).type('text/plain').send('Something went wrong.');
 });
 
-app.listen(port, () => console.log(`http://localhost:${port}`));
+const server = app.listen(port, process.env.HOST ?? '127.0.0.1', () => console.log(`http://localhost:${port}`));
+// Fetch live forecasts in the background (set INGEST=off to skip, for example in tests).
+const ingest = process.env.INGEST === 'off' ? null : startIngest();
+
+// Stop cleanly: no new requests, finish the fetch in progress, then close the database.
+let closing = false;
+async function shutdown(signal: string) {
+  if (closing) return;
+  closing = true;
+  console.log(`${signal}: shutting down`);
+  const force = setTimeout(() => process.exit(1), 10_000);
+  force.unref();
+  server.close();
+  server.closeIdleConnections();
+  await ingest?.stop();
+  await closePool();
+  process.exit(0);
+}
+process.on('SIGINT', () => void shutdown('SIGINT'));
+process.on('SIGTERM', () => void shutdown('SIGTERM'));

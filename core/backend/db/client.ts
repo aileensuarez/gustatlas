@@ -36,3 +36,10 @@ export async function transaction<T>(work: (db: PoolClient) => Promise<T>): Prom
     db.release();
   }
 }
+
+// Closes the pool so the process can exit cleanly (used on shutdown).
+export async function closePool(): Promise<void> {
+  const pool = globalForPool.pool;
+  globalForPool.pool = undefined;
+  await pool?.end();
+}

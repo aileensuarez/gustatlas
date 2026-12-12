@@ -1,0 +1,30 @@
+{
+  "id": "spread",
+  "enabled": true,
+  "requires": [],
+  "pages": [
+    {
+      "path": "/models",
+      "label": "Models",
+      "area": "public",
+      "component": "ModelsPage",
+      "loader": "models",
+      "nav": 40,
+      "indexable": false,
+      "icon": "icons/models.svg"
+    }
+  ],
+  "slots": [
+    {
+      "name": "location.aside",
+      "component": "SpreadLocationAside",
+      "order": 20
+    }
+  ],
+  "api": [
+    {
+      "path": "/api/spread",
+      "handler": "spread"
+    }
+  ]
+}

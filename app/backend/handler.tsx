@@ -1,14 +1,16 @@
+import { appPath } from '../../core/paths';
 // Wiring for one request: API routes, sitemap, robots, and server-rendered pages.
 import { existsSync, readFileSync } from 'node:fs';
 import express, { type ErrorRequestHandler, type Request } from 'express';
 import { renderToStaticMarkup, renderToString } from 'react-dom/server';
+import { DEMO_MESSAGE, isDemo } from '../../core/backend/demo';
 import { HttpError } from '../../core/backend/http';
 import { site } from '../../core/site';
 import { pages } from '../../generated/features';
 import { api, loaders } from '../../generated/server';
 import { Slot } from '../../generated/slots';
 import App, { type State } from '../frontend/App';
-import { pageHead } from '../frontend/meta';
+import { pageHead, pageTags, siteTags } from '../frontend/meta';
 import { getUser } from '../session';
 import { robots, sitemap } from '../sitemap';
 
@@ -16,11 +18,18 @@ const toExpress = (path: string) => path.replace(/\[(\w+)\]/g, ':$1');
 const escape = (text: string) => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 function head(state: State, path: string) {
-  const { title, description, canonical } = pageHead(state, path);
+  const info = pageHead(state, path);
+  const { title, description, canonical } = info;
+  const tag = ([attribute, key, content]: ['name' | 'property', string, string]) => `<meta ${attribute}="${key}" content="${escape(content)}">`;
   return [
     `<title>${escape(title)}</title>`,
     `<meta name="description" content="${escape(description)}">`,
     canonical ? `<link rel="canonical" href="${escape(canonical)}">` : '<meta name="robots" content="noindex, nofollow">',
+    ...[...pageTags(info), ...siteTags()].map(tag),
+    ...(info.jsonld ? [`<script type="application/ld+json">${info.jsonld}</script>`] : []),
+    `<link rel="icon" href="${appPath('/icon.svg')}" type="image/svg+xml">`,
+    `<link rel="apple-touch-icon" href="${appPath('/apple-touch-icon.png')}">`,
+    `<link rel="manifest" href="${appPath('/manifest.webmanifest')}">`,
     renderToStaticMarkup(<Slot name="site.head" />),
   ].join('\n  ');
 }
@@ -39,6 +48,11 @@ export function handler(template: string) {
     if (!safe && origin && (!from || !trusted.includes(from))) return void res.status(403).json({ error: 'Forbidden' });
     next();
   });
+  // Demo: nothing a visitor does is stored. The pages keep their changes in the browser tab.
+  router.use('/api', (req, res, next) => {
+    if (isDemo() && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return void res.status(403).json({ error: DEMO_MESSAGE });
+    next();
+  });
   for (const { path, module } of api) {
     for (const method of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const) {
       const run = module[method];
@@ -48,11 +62,12 @@ export function handler(template: string) {
   router.use('/api', (_req, res) => void res.status(404).json({ error: 'Not found' }));
 
   router.get('/robots.txt', (_req, res) => void res.type('text/plain').send(robots()));
-  router.get('/sitemap.xml', (_req, res) => void res.type('application/xml').send(sitemap()));
+  router.get('/sitemap.xml', async (_req, res) => void res.type('application/xml').send(await sitemap()));
   // The bare-project manual. Delete welcome.html when you build the home page.
   if (existsSync('welcome.html')) router.get('/', (_req, res) => void res.type('html').send(readFileSync('welcome.html', 'utf8')));
 
-  const send = (req: Request, res: express.Response, state: State) => {
+  const send = (req: Request, res: express.Response, page: State) => {
+    const state = { ...page, demo: isDemo() };
     res.vary('x-page');
     // In-place navigation asks for the page's data instead of HTML.
     if (req.get('x-page')) {

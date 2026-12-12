@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react';
 import ErrorPage from '../../core/frontend/shell/ErrorPage';
+import { DemoProvider } from '../../core/frontend/demo';
 import AppShell from '../../core/frontend/shell/AppShell';
 import PublicShell from '../../core/frontend/shell/PublicShell';
 import { site } from '../../core/site';
@@ -13,6 +14,7 @@ export type State = {
   data: unknown;
   params: Record<string, string>;
   user: { name: string; role?: string } | null;
+  demo?: boolean; // demo mode: what a visitor adds stays in the browser tab
 };
 
 const errors: Record<number, [string, string]> = {
@@ -35,14 +37,18 @@ const navLinks = (area: string, role?: string) => pages
   .filter(p => p.area === area && p.nav !== undefined && (!p.role || p.role === role))
   .sort((a, b) => a.nav! - b.nav! || a.path.localeCompare(b.path));
 
-export default function App({ status, route, data, params, user, url }: State & { url?: string }) {
+export default function App({ status, route, data, params, user, demo, url }: State & { url?: string }) {
   const page = pages.find(p => p.path === route);
   const view = views[route];
   if (status !== 200 || !page || !view) return failed(status === 200 ? 404 : status);
   const Page = view.default;
   const content = <Boundary key={url}><Page data={data} params={params} user={user} /></Boundary>;
   const shell = { name: site.name, links: navLinks(page.area, user?.role), current: route };
-  return page.area === 'app'
-    ? <AppShell {...shell}>{content}</AppShell>
-    : <PublicShell {...shell} header={<Slot name="site.header" />} footer={<Slot name="site.footer" />}>{content}</PublicShell>;
+  return (
+    <DemoProvider demo={!!demo}>
+      {page.area === 'app'
+        ? <AppShell {...shell}>{content}</AppShell>
+        : <PublicShell {...shell} header={<Slot name="site.header" />} footer={<Slot name="site.footer" />}>{content}</PublicShell>}
+    </DemoProvider>
+  );
 }

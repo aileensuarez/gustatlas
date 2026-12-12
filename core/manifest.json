@@ -1,1 +1,54 @@
-{ "id": "core", "enabled": true, "requires": [], "pages": [] }
+{
+  "id": "core",
+  "enabled": true,
+  "requires": [],
+  "pages": [
+    {
+      "path": "/",
+      "label": "Overview",
+      "area": "public",
+      "component": "HomePage",
+      "loader": "home",
+      "nav": 10,
+      "icon": "icons/overview.svg"
+    },
+    {
+      "path": "/locations",
+      "label": "Locations",
+      "area": "public",
+      "component": "LocationsPage",
+      "loader": "locations",
+      "nav": 20,
+      "icon": "icons/locations.svg"
+    },
+    {
+      "path": "/locations/[slug]",
+      "label": "Location",
+      "area": "public",
+      "component": "LocationPage",
+      "loader": "location"
+    }
+  ],
+  "api": [
+    {
+      "path": "/api/locations",
+      "handler": "locations"
+    },
+    {
+      "path": "/api/locations/[slug]/delete",
+      "handler": "location-delete"
+    },
+    {
+      "path": "/api/forecast/[slug]",
+      "handler": "forecast"
+    },
+    {
+      "path": "/api/demo/places",
+      "handler": "demo-places"
+    },
+    {
+      "path": "/api/cities",
+      "handler": "cities"
+    }
+  ]
+}
