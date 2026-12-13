@@ -6,7 +6,7 @@ import { dayHour, num, temp, wind, rain } from '../../../../core/frontend/format
 import { useJson } from '../../../../core/frontend/useJson';
 import '../styles/spread.css';
 
-type Reply = { location: { timezone: string | null }; rows: SpreadRow[] };
+type Reply = { location: { timezone: string | null }; rows: SpreadRow[]; comparableHours: number; requestedHours: number };
 
 // Fills the "location.aside" spot: the hours in the next three days where the models disagree most.
 export default function SpreadLocationAside({ slug }: { slug: string }) {
@@ -24,7 +24,12 @@ export default function SpreadLocationAside({ slug }: { slug: string }) {
             </li>
           ))}
         </ul>
-      ) : <p className="muted">The four models agree closely for the next three days.</p>)}
+      ) : <p className="muted">{result.data.comparableHours > 0
+        ? `No material disagreement across the ${result.data.comparableHours} comparable forecast hours.`
+        : 'There is insufficient model data to compare the forecast.'}</p>)}
+      {result.state === 'ready' && result.data.comparableHours > 0 && result.data.comparableHours < result.data.requestedHours && (
+        <p className="muted">{result.data.requestedHours - result.data.comparableHours} hours have limited or missing data.</p>
+      )}
       <a className="more" href={appPath(`/models?location=${encodeURIComponent(slug)}`)}>Compare hour by hour<Icon name="arrow" size={15} /></a>
     </Panel>
   );

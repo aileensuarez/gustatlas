@@ -107,7 +107,7 @@ export default function LocationPage({ data }: PageProps<LocationData>) {
         </>
       )}
 
-      <div className="aside-grid"><Slot name="location.aside" slug={location.slug} locationId={location.id} /></div>
+      {location.id > 0 && <div className="aside-grid"><Slot name="location.aside" slug={location.slug} locationId={location.id} /></div>}
       <SourceNote checkedAt={location.lastCheckedAt} />
     </>
   );

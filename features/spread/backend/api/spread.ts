@@ -11,5 +11,10 @@ export async function GET(req: Request, res: Response) {
   const top = Math.min(50, Math.floor(Number(req.query.top)) || 0);
   const from = startOfHour(new Date());
   const rows = spreadRows(await consensus(place.id, from, new Date(from.getTime() + hours * 3_600_000)));
-  res.json({ location: { slug: place.slug, name: place.name, timezone: place.timezone }, rows: top ? mostUncertain(rows, top) : rows });
+  res.json({
+    location: { slug: place.slug, name: place.name, timezone: place.timezone },
+    comparableHours: rows.filter(row => row.level !== 'limited').length,
+    requestedHours: hours,
+    rows: top ? mostUncertain(rows, top) : rows,
+  });
 }
