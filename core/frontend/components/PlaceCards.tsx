@@ -1,3 +1,4 @@
+import { forecastIsStale } from '../../weather';
 import { appPath } from '../../paths';
 import { useEffect, useRef, useState } from 'react';
 import type { HomeData } from '../../backend/loaders/home';
@@ -96,7 +97,7 @@ export default function PlaceCards({ places, loading = false }: { places: HomeDa
                       <Stat icon="drop" label="rain" value={rain(outlook.rainMm)} />
                       <Stat icon="wind" label="top gust" value={wind(outlook.gustMax)} />
                     </span>
-                    <span className="card-foot"><Agreement level={outlook.level} /><Icon name="arrow" size={16} /></span>
+                    <span className="card-foot">{location.lastError || forecastIsStale(location) ? <span className="chip level-high">Older forecast</span> : <Agreement level={outlook.level} />}<Icon name="arrow" size={16} /></span>
                   </>
                 ) : (
                   <span className="muted">Waiting for the first forecast…</span>

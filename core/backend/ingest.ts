@@ -39,7 +39,7 @@ export function startIngest(log: (message: string) => void = console.log): Inges
       if (stopping.signal.aborted) return;
       const checked = place.lastCheckedAt ? Date.parse(place.lastCheckedAt) : 0;
       // A failed place is tried again on the next check; a good one waits for the refresh interval.
-      const due = !checked || Date.now() - checked >= REFRESH_MINUTES * 60_000 - 30_000 || (place.lastError !== null && Date.now() - checked >= CHECK_EVERY_MS);
+      const due = !checked || (!place.lastSuccessfulAt && !place.lastError) || Date.now() - checked >= REFRESH_MINUTES * 60_000 - 30_000 || (place.lastError !== null && Date.now() - checked >= CHECK_EVERY_MS);
       if (!due) continue;
       try {
         const added = await refreshPlace(place, stopping.signal);

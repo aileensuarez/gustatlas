@@ -32,6 +32,9 @@ export function buildUrl(latitude: number, longitude: number, days = 7): string 
     forecast_days: String(days),
     timezone: 'auto',
     timeformat: 'unixtime',
+    temperature_unit: 'celsius',
+    wind_speed_unit: 'kmh',
+    precipitation_unit: 'mm',
   });
   return `${ENDPOINT}?${params}`;
 }
@@ -43,7 +46,8 @@ export function parse(body: unknown): Fetched {
   if (!body || typeof body !== 'object') throw new Error('Unexpected Open-Meteo response');
   const { hourly, timezone } = body as { hourly?: Record<string, unknown>; timezone?: unknown };
   const times = hourly?.time;
-  if (!hourly || !Array.isArray(times) || !times.every(t => typeof t === 'number')) throw new Error('Unexpected Open-Meteo response');
+  if (!hourly || !Array.isArray(times) || !times.length || !times.every((t, i) =>
+    Number.isSafeInteger(t) && Math.abs(t) <= 8.64e12 && (i === 0 || t > times[i - 1]))) throw new Error('Unexpected Open-Meteo response');
 
   const runs: FetchedRun[] = [];
   for (const { id } of MODELS) {
@@ -61,6 +65,7 @@ export function parse(body: unknown): Fetched {
     const hash = createHash('sha256').update(JSON.stringify(hours.map(h => [h.time.getTime(), ...VARIABLES.map(v => h[v])]))).digest('hex');
     runs.push({ model: id, hash, hours });
   }
+  if (!runs.length) throw new Error('No usable model data was returned');
   return { timezone: typeof timezone === 'string' ? timezone : null, runs };
 }
 
@@ -70,7 +75,11 @@ export async function fetchForecast(latitude: number, longitude: number, signal?
     signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     headers: { accept: 'application/json', 'user-agent': 'GustAtlas/1.0 (educational project)' },
   });
-  if (response.status === 429) throw new RateLimited(Number(response.headers.get('retry-after')) || 900);
+  if (response.status === 429) {
+    const header = response.headers.get('retry-after');
+    const seconds = header === null ? 900 : /^\d+$/.test(header) ? Number(header) : (Date.parse(header) - Date.now()) / 1000;
+    throw new RateLimited(Number.isFinite(seconds) ? Math.max(1, Math.ceil(seconds)) : 900);
+  }
   if (!response.ok) throw new Error(`Open-Meteo answered ${response.status}`);
   return parse(await response.json());
 }

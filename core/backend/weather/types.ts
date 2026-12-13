@@ -14,12 +14,13 @@ export type Location = {
   longitude: number;
   timezone: string | null;
   isSeed: boolean;
+  lastSuccessfulAt: string | null;
   lastCheckedAt: string | null;
   lastError: string | null;
   latestRunAt: string | null;
 };
 
-export type Spread = { min: number; max: number; median: number; spread: number };
+export type Spread = { min: number; max: number; median: number; spread: number; count: number };
 
 // One hour across the latest run of every model.
 export type ConsensusHour = {

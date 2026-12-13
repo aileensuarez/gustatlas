@@ -21,7 +21,7 @@ export const meta = ({ data }: { data: unknown }): Metadata => {
 export default function ModelsPage({ data }: PageProps<ModelsData>) {
   const { location, locations, rows, models, only } = data;
   const tz = location.timezone;
-  const shown = only ? rows.filter(r => r.level !== 'low') : rows;
+  const shown = only ? rows.filter(r => r.level === 'high' || r.level === 'medium') : rows;
   const times = [...new Set(models.map(m => m.time))];
   const line = (pick: (m: ModelsData['models'][number]) => number | null): Array<{ id: string; label: string; points: Point[] }> =>
     MODELS.map(model => ({
@@ -31,7 +31,7 @@ export default function ModelsPage({ data }: PageProps<ModelsData>) {
   const high = rows.filter(r => r.level === 'high').length;
   return (
     <>
-      <PageHeader title="Model comparison" icon="layers" lead="Four global models, one place. The gap between the highest and lowest model each hour is the spread: the wider it is, the less you should trust any single number."
+      <PageHeader title="Model comparison" icon="layers" lead="Compare forecasts from up to four models. The spread is the gap between the highest and lowest available values. Close agreement can still miss the actual weather."
         meta={rows.length ? <Meta icon={high ? 'alert' : 'checkCircle'}><strong>{high}</strong> of the next {rows.length} hours have a high spread</Meta> : undefined} />
       <form className="toolbar" method="get">
         <label>Location

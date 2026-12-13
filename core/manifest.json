@@ -27,6 +27,12 @@
       "area": "public",
       "component": "LocationPage",
       "loader": "location"
+    },
+    {
+      "path": "/about",
+      "label": "About",
+      "area": "public",
+      "component": "AboutPage"
     }
   ],
   "api": [

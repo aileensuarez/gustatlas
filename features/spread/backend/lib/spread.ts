@@ -19,10 +19,10 @@ export function spreadRows(hours: ConsensusHour[]): SpreadRow[] {
   }));
 }
 
-const rank: Record<Level, number> = { low: 0, medium: 1, high: 2 };
+const rank: Record<Level, number> = { limited: -1, low: 0, medium: 1, high: 2 };
 
 // The hours where the models disagree most, worst first. Hours where they agree are never listed.
 export function mostUncertain(rows: SpreadRow[], count: number): SpreadRow[] {
   const size = (r: SpreadRow) => (r.temperature?.spread ?? 0) / 4 + (r.gust?.spread ?? 0) / 20 + (r.rain?.spread ?? 0) / 1.5;
-  return rows.filter(r => r.level !== 'low').sort((a, b) => rank[b.level] - rank[a.level] || size(b) - size(a)).slice(0, count);
+  return rows.filter(r => r.level === 'medium' || r.level === 'high').sort((a, b) => rank[b.level] - rank[a.level] || size(b) - size(a)).slice(0, count);
 }

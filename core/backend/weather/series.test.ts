@@ -1,14 +1,15 @@
+import { forecastIsStale } from '../../weather.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { startOfHour, summarize } from './series.ts';
 
 test('summarize reports min, max, median and spread', () => {
-  assert.deepEqual(summarize([3, 1, 2]), { min: 1, max: 3, median: 2, spread: 2 });
-  assert.deepEqual(summarize([1, 2, 3, 10]), { min: 1, max: 10, median: 2.5, spread: 9 });
+  assert.deepEqual(summarize([3, 1, 2]), { min: 1, max: 3, median: 2, spread: 2, count: 3 });
+  assert.deepEqual(summarize([1, 2, 3, 10]), { min: 1, max: 10, median: 2.5, spread: 9, count: 4 });
 });
 
 test('summarize ignores missing values and returns null for none', () => {
-  assert.deepEqual(summarize([null, 4, undefined]), { min: 4, max: 4, median: 4, spread: 0 });
+  assert.deepEqual(summarize([null, 4, undefined]), { min: 4, max: 4, median: 4, spread: 0, count: 1 });
   assert.equal(summarize([null]), null);
   assert.equal(summarize([]), null);
 });
@@ -34,4 +35,15 @@ test('uncertainty rises with temperature, wind and rain spread', () => {
 });
 test('some models wet and some dry is a borderline rain call', () => {
   assert.equal(uncertainty(hour({ precipitation_mm: summarize([0, 0.4]) })), 'medium');
+});
+
+test('missing or single-model coverage is not considered agreement', () => {
+  assert.equal(uncertainty(hour({ precipitation_mm: null })), 'limited');
+  assert.equal(uncertainty(hour({ precipitation_mm: summarize([0]) })), 'limited');
+});
+test('freshness uses the last successful fetch', () => {
+  const now = Date.parse('2026-12-10T12:00:00Z');
+  assert.equal(forecastIsStale({ lastSuccessfulAt: null }, now), true);
+  assert.equal(forecastIsStale({ lastSuccessfulAt: '2026-12-10T08:59:00Z' }, now), true);
+  assert.equal(forecastIsStale({ lastSuccessfulAt: '2026-12-10T11:00:00Z' }, now), false);
 });

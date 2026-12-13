@@ -2,6 +2,8 @@
 
 Live multi-model weather: hourly forecasts from four weather models side by side, how much they disagree, the best windows for outdoor activities, and how forecasts drift between runs. Real data from [Open-Meteo](https://open-meteo.com) (no API key). Built on the PERN starter: PostgreSQL, Express, React (Vite, TypeScript), Node.js 24+.
 
+The public /about page explains model spread, fetch-time history, freshness checks and tab storage.
+
 ## Run
 
 Needs Node.js 24+ and PostgreSQL.
@@ -15,7 +17,9 @@ npm run dev               # http://localhost:3000
 
 Demo mode is enabled by default (`IS_DEMO=true` in `.env.example`): visitors can still add places, profiles and saved windows, but these stay in their own browser tab (never the database) and vanish when it closes. The starter places and profiles stay for everyone. Saving a ranked window keeps the current page and filters, shows a brief confirmation, and marks the window Saved. Click Saved again to remove it without leaving the ranking page. Demo saves survive reloads in the same tab; a blocked browser store reports an error instead of claiming success.
 
-On startup the server fetches live forecasts for every location, then refreshes hourly (`REFRESH_MINUTES`, minimum 15; `INGEST=off` stops it). Production: `npm run build`, then `npm run start`. Tests: `npm test`.
+The collector checks forecast freshness and normally fetches hourly (`REFRESH_MINUTES`, minimum 15; `INGEST=off` stops it). Production: `npm run build`, then `npm run start`. Tests: `npm test`.
+
+Forecast summaries use the median and range of available models. Agreement requires usable comparisons for the core weather measures. The forecast archive stores changed snapshots and when each was last observed. A missing model is left out of the newest batch. Activity rankings skip data older than three hours and hours below the coverage requirement. Source timestamps describe GustAtlas fetches.
 
 ## What is where
 

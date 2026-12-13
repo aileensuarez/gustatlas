@@ -10,7 +10,6 @@
       "component": "WindowsPage",
       "loader": "windows",
       "nav": 30,
-      "indexable": false,
       "icon": "icons/windows.svg"
     },
     {

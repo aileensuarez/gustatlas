@@ -6,7 +6,7 @@ export type Day = {
   hours: number;
   tempMin: number | null;
   tempMax: number | null;
-  rainMm: number;
+  rainMm: number | null;
   gustMax: number | null;
   uncertainHours: number;
 };
@@ -31,7 +31,7 @@ export function byDay(hours: ConsensusHour[], timeZone: string | null): Day[] {
       day.tempMin = day.tempMin === null ? t : Math.min(day.tempMin, t);
       day.tempMax = day.tempMax === null ? t : Math.max(day.tempMax, t);
     }
-    day.rainMm += hour.precipitation_mm?.median ?? 0;
+    day.rainMm = day.rainMm === null || !hour.precipitation_mm ? null : day.rainMm + hour.precipitation_mm.median;
     const g = hour.wind_gust_kmh?.median;
     if (g !== undefined) day.gustMax = day.gustMax === null ? g : Math.max(day.gustMax, g);
     if (uncertainty(hour) === 'high') day.uncertainHours++;
@@ -44,7 +44,7 @@ export type Outlook = {
   nowTemp: number | null;
   tempMin: number | null;
   tempMax: number | null;
-  rainMm: number;
+  rainMm: number | null;
   gustMax: number | null;
   level: Level;
 };
@@ -62,8 +62,8 @@ export function outlook(hours: ConsensusHour[]): Outlook | null {
     nowTemp: next[0]!.temperature_c?.median ?? null,
     tempMin: temps.length ? Math.min(...temps) : null,
     tempMax: temps.length ? Math.max(...temps) : null,
-    rainMm: next.reduce((sum, h) => sum + (h.precipitation_mm?.median ?? 0), 0),
+    rainMm: next.length === 24 && next.every(h => h.precipitation_mm) ? next.reduce((sum, h) => sum + h.precipitation_mm!.median, 0) : null,
     gustMax: gusts.length ? Math.max(...gusts) : null,
-    level: high >= 3 ? 'high' : high + medium >= 4 ? 'medium' : 'low',
+    level: next.length < 24 || levels.includes('limited') ? 'limited' : high >= 3 ? 'high' : high + medium >= 4 ? 'medium' : 'low',
   };
 }

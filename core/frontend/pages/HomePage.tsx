@@ -13,7 +13,7 @@ import type { PageProps } from '../page';
 import '../styles/weather.css';
 
 export const metadata = {
-  title: 'Live multi-model weather forecasts',
+  title: 'Compare weather models and hourly forecasts',
   description: 'Hourly forecasts from four weather models side by side, with model spread, forecast drift and the best windows for outdoor plans.',
 };
 
@@ -31,11 +31,11 @@ export default function HomePage({ data }: PageProps<HomeData>) {
     <>
       <section className="hero">
         <div className="hero-copy">
-          <p className="eyebrow"><span className="live-dot" aria-hidden="true" />Live · four weather models</p>
-          <h1>Four weather models. One honest forecast.</h1>
+          <p className="eyebrow"><span className="live-dot" aria-hidden="true" />Global forecast comparison</p>
+          <h1>Compare weather models side by side</h1>
           <p className="lead">
             GustAtlas pulls hourly forecasts from ECMWF, NOAA GFS, DWD ICON and Canada GEM, then shows where they agree, where they drift and
-            when the weather is actually good for what you want to do outside.
+            which hours fit the limits you set for outdoor plans.
           </p>
           <div className="hero-actions">
             <a className="button" href={appPath("/windows")}><Icon name="calendar" />Find a good window</a>
@@ -44,12 +44,12 @@ export default function HomePage({ data }: PageProps<HomeData>) {
         </div>
         <dl className="hero-stats">
           <div><dt><Icon name="pin" size={15} />Places tracked</dt><dd>{places.length}</dd></div>
-          <div><dt><Icon name="layers" size={15} />Weather models</dt><dd>4</dd></div>
-          <div><dt><Icon name="refresh" size={15} />Last refresh</dt><dd className="small">{latest ? stamp(latest) : 'in progress'}</dd></div>
+          <div><dt><Icon name="layers" size={15} />Models tracked</dt><dd>4</dd></div>
+          <div><dt><Icon name="refresh" size={15} />Latest fetch attempt</dt><dd className="small">{latest ? stamp(latest) : 'in progress'}</dd></div>
         </dl>
       </section>
 
-      <Panel title="Next 24 hours" icon="clock" id="places" note="Middle of the four models for each place." className="plain">
+      <Panel title="Next 24 hours" icon="clock" id="places" note="Median of the available models for each hour." className="plain">
         {waiting > 0 && <Empty icon="refresh">Fetching live data from Open-Meteo. {waiting} {waiting === 1 ? 'place has' : 'places have'} no forecast yet; reload in a minute.</Empty>}
         <PlaceCards places={places} loading={demo && tab.places.length > 0 && live.state === 'loading'} />
         {demo && tab.places.length > 0 && <div className="form-foot">
@@ -60,6 +60,7 @@ export default function HomePage({ data }: PageProps<HomeData>) {
       </Panel>
 
       <Slot name="overview.after" />
+      <p>See <a href={appPath("/about")}>how GustAtlas compares weather models and checks data freshness</a>.</p>
       <SourceNote />
     </>
   );

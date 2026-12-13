@@ -30,7 +30,13 @@ export default function PublicShell({ name, links, current, header, footer, chil
           <p>© <CopyrightYear initialYear={new Date().getFullYear()} /> {name}</p>
           <div className="foot-attribution">
         <p className="foot-credit">Built by <a href="https://aileensuarez.dev">Aileen Suarez</a><span aria-hidden="true">·</span><a href="https://codigoai.dev">CodigoAi</a><span aria-hidden="true">·</span><a href="https://github.com/aileensuarez/gustatlas" target="_blank" rel="noopener noreferrer">Source ↗<span className="sr-only"> (opens in a new tab)</span></a></p>
-        <p className="project-links"><a href="https://codigoai.dev/projects">All projects</a> · <a href="https://codigoai.dev/notes/gustatlas">Engineering Notes</a> · <a href="https://codigoai.dev/contact?project=gustatlas">Contact engineer</a></p>
+        <nav className="project-links" aria-label="Footer">
+              <a href="https://codigoai.dev/projects">All projects</a>
+              <a href="https://codigoai.dev/notes/gustatlas">Engineering notes</a>
+              <a href={appPath("/about")}>About the data</a>
+              <a href={appPath("/about#privacy")}>Privacy</a>
+              <a href="https://codigoai.dev/contact?project=gustatlas">Contact engineer</a>
+            </nav>
           </div>
         </div>
       </footer>

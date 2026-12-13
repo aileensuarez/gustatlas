@@ -51,3 +51,10 @@ test('findWindows joins consecutive good hours and ranks by score', () => {
   assert.deepEqual(found.map(w => [Number(w.start.slice(11, 13)), w.hours, w.score]), [[11, 3, 95], [8, 2, 85]]);
   assert.equal(found[0]!.end, '2026-12-10T14:00:00.000Z');
 });
+
+test('outdoor windows require enough data and honor the highest model wind and precipitation', () => {
+  const now = '2026-12-10T12:00:00Z';
+  assert.equal(scoreHour({ ...hour(now), precipitation_mm: null }, rules, lisbon).limit, 'coverage');
+  assert.equal(scoreHour(hour(now, { wind: [5, 6, 8, 40] }), rules, lisbon).score, 0);
+  assert.equal(scoreHour(hour(now, { rain: [0, 0, 0, 0.4] }), rules, lisbon).score, 0);
+});

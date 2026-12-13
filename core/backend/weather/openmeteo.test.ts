@@ -44,3 +44,9 @@ test('the request asks for every model and unix times', () => {
   assert.equal(url.searchParams.get('timeformat'), 'unixtime');
   assert.match(url.searchParams.get('models')!, /ecmwf_ifs025,gfs_seamless,icon_seamless,gem_seamless/);
 });
+
+test('rejects empty or repeated hourly timestamps and a payload with no model values', () => {
+  assert.throws(() => parse({ hourly: { time: [] } }));
+  assert.throws(() => parse({ hourly: { time: [1796774400], temperature_2m_ecmwf_ifs025: [null] } }));
+  assert.throws(() => parse({ ...body, hourly: { ...body.hourly, time: [1796774400, 1796774400] } }));
+});

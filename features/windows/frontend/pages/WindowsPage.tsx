@@ -2,24 +2,26 @@ import { appPath } from '../../../../core/paths';
 import type { WindowsData } from '../../backend/loaders/windows';
 import Icon from '../../../../core/frontend/components/Icon';
 import { Empty, Meta, PageHeader, Panel, SourceNote } from '../../../../core/frontend/components/Parts';
-import type { PageProps } from '../../../../core/frontend/page';
+import type { Metadata, PageProps } from '../../../../core/frontend/page';
 import { ActivityField, LocationField, TabPlacesField } from '../components/TabFields';
 import WindowItem from '../components/WindowItem';
 import WindowSaveFeedback from '../components/WindowSaveFeedback';
 import '../styles/windows.css';
 
-export const metadata = {
-  title: 'Find the best times outdoors',
+export const meta = ({ data }: { data: unknown }): Metadata => ({
+  title: 'Best weather times for outdoor activities',
+  indexable: (data as WindowsData | null)?.indexable === true,
   description: 'Rank the best upcoming hours for running, cycling, picnics, hiking or stargazing, with your own limits for wind, rain and temperature.',
-};
+});
 
 export default function WindowsPage({ data }: PageProps<WindowsData>) {
   const { profiles, locations, place, profile, rules, custom, days, search, windows, error } = data;
   return (
     <WindowSaveFeedback>
-      <PageHeader title="Outdoor windows" icon="calendar"
-        lead="Every hour gets a score from 0 to 100 against your limits, using the middle of four models and docking points where they disagree. Runs of good hours become windows."
+      <PageHeader title="Best weather times for outdoor activities" icon="calendar"
+        lead="Find consecutive hours that fit your weather limits. Rankings use the highest available forecasts for wind, gusts, precipitation and cloud, the median temperature, and your daylight preference."
         meta={profile ? <><Meta icon="sliders">{profile.name}{custom ? ' (custom limits)' : ''}</Meta><Meta icon="pin">{place === 'all' ? 'All locations' : locations.find(l => l.slug === place)?.name}</Meta></> : undefined} />
+      {data.stalePlaces > 0 && <p className="notice" role="status">{data.stalePlaces} {data.stalePlaces === 1 ? "location was" : "locations were"} skipped because no successful forecast fetch was recorded in the last three hours.</p>}
       {error && <p className="notice" role="alert"><Icon name="alert" />{error}</p>}
       <div className="split">
         <form className="rules" method="get" aria-label="Weather preferences">
@@ -59,10 +61,11 @@ export default function WindowsPage({ data }: PageProps<WindowsData>) {
           <Panel title={windows.length ? `Top ${windows.length} windows` : 'Windows'} icon="calendar" id="results" className="plain">
             {profile && !error && (windows.length
               ? <ol className="window-list">{windows.map(w => <WindowItem key={`${profile.slug}:${w.location.slug}:${w.start}`} window={w} serverSavedId={data.saved.find(s => s.locationId === w.location.id && s.profileId === profile.id && s.startsAt === w.start)?.id ?? null} profile={profile.slug} profileName={profile.name} showPlace={place === 'all'} />)}</ol>
-              : <Empty>No run of {search?.minHours} or more hours scores {search?.minScore} or higher in the next {days} {days === 1 ? 'day' : 'days'}. Loosen a limit or lower the minimum score.</Empty>)}
+              : <Empty>No run of {search?.minHours} or more hours scores {search?.minScore} or higher in the next {days} {days === 1 ? 'day' : 'days'}. Some hours may have insufficient model data to rank.</Empty>)}
           </Panel>
         </div>
       </div>
+      <p>These are planning scores. Check local forecasts and official warnings before heading out.</p>
       <SourceNote />
     </WindowSaveFeedback>
   );

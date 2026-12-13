@@ -8,17 +8,18 @@ export const MAX_LOCATIONS = 24;
 
 type LocationRow = {
   id: string; slug: string; name: string; country: string | null; latitude: number; longitude: number; timezone: string | null;
-  is_seed: boolean; last_checked_at: Date | null; last_error: string | null; latest_run_at: Date | null;
+  is_seed: boolean; last_checked_at: Date | null; last_error: string | null; latest_run_at: Date | null; last_successful_at: Date | null;
 };
 
 const LOCATION_COLUMNS = `l.id, l.slug, l.name, l.country, l.latitude::float8 as latitude, l.longitude::float8 as longitude,
   l.timezone, l.is_seed, l.last_checked_at, l.last_error,
-  (select max(issued_at) from forecast_runs r where r.location_id = l.id) as latest_run_at`;
+  (select max(issued_at) from forecast_runs r where r.location_id = l.id) as latest_run_at,
+  (select max(observed_at) from forecast_runs r where r.location_id = l.id) as last_successful_at`;
 
 const toLocation = (row: LocationRow): Location => ({
   id: Number(row.id), slug: row.slug, name: row.name, country: row.country, latitude: row.latitude, longitude: row.longitude,
   timezone: row.timezone, isSeed: row.is_seed, lastCheckedAt: row.last_checked_at?.toISOString() ?? null,
-  lastError: row.last_error, latestRunAt: row.latest_run_at?.toISOString() ?? null,
+  lastError: row.last_error, lastSuccessfulAt: row.last_successful_at?.toISOString() ?? null, latestRunAt: row.latest_run_at?.toISOString() ?? null,
 });
 
 export async function listLocations(): Promise<Location[]> {
@@ -53,7 +54,7 @@ export async function addLocation(input: NewLocation): Promise<{ location: Locat
     const { rows } = await db.query<LocationRow>(
       `insert into locations (slug, name, country, latitude, longitude) values ($1, $2, $3, $4, $5)
        returning id, slug, name, country, latitude::float8 as latitude, longitude::float8 as longitude, timezone, is_seed,
-         last_checked_at, last_error, null::timestamptz as latest_run_at`,
+         last_checked_at, last_error, null::timestamptz as latest_run_at, null::timestamptz as last_successful_at`,
       [slug, input.name, input.country ?? null, latitude, longitude]);
     return { location: toLocation(rows[0]!) };
   });
@@ -67,14 +68,22 @@ export async function deleteLocation(slug: string): Promise<boolean> {
 
 // Stores one fetch. A model whose forecast is identical to its latest stored run adds nothing.
 export async function saveFetch(locationId: number, fetched: Fetched, issuedAt: Date): Promise<number> {
+  if (!fetched.runs.length) throw new Error('No usable model data was returned');
   return transaction(async db => {
+    await db.query('select pg_advisory_xact_lock($1::bigint)', [locationId]);
+    const { rows: [newest] } = await db.query<{ observed: Date | null }>(
+      'select max(observed_at) as observed from forecast_runs where location_id = $1', [locationId]);
+    if (newest?.observed && newest.observed >= issuedAt) return 0;
     let added = 0;
     for (const run of fetched.runs) {
-      const { rows: [latest] } = await db.query<{ payload_hash: string }>(
-        'select payload_hash from forecast_runs where location_id = $1 and model = $2 order by issued_at desc limit 1', [locationId, run.model]);
-      if (latest?.payload_hash === run.hash) continue;
+      const { rows: [latest] } = await db.query<{ id: string; payload_hash: string }>(
+        'select id, payload_hash from forecast_runs where location_id = $1 and model = $2 order by issued_at desc limit 1', [locationId, run.model]);
+      if (latest?.payload_hash === run.hash) {
+        await db.query('update forecast_runs set observed_at = $2 where id = $1', [latest.id, issuedAt]);
+        continue;
+      }
       const { rows: [saved] } = await db.query<{ id: string }>(
-        'insert into forecast_runs (location_id, model, issued_at, payload_hash) values ($1, $2, $3, $4) on conflict do nothing returning id',
+        'insert into forecast_runs (location_id, model, issued_at, payload_hash, observed_at) values ($1, $2, $3, $4, $3) on conflict do nothing returning id',
         [locationId, run.model, issuedAt, run.hash]);
       if (!saved) continue;
       await db.query(
@@ -95,12 +104,18 @@ export async function markError(locationId: number, message: string) {
 
 type HourRow = Record<Variable, number | null> & { model: ModelId; target_time: Date };
 
-// Each model's latest run, hour by hour, from `from` (inclusive) to `to` (exclusive).
+// The latest successful fetch, from `from` (inclusive) to `to` (exclusive).
+// Open-Meteo's precipitation and gust timestamps mark the end of the hour; the UI
+// and window rules use its start. Read those fields from the following timestamp.
 export async function modelHours(locationId: number, from: Date, to: Date): Promise<ModelHour[]> {
   const rows = await query<HourRow>(
-    `with latest as (select distinct on (model) id, model from forecast_runs where location_id = $1 order by model, issued_at desc)
-     select l.model, h.target_time, h.temperature_c, h.precipitation_mm, h.wind_speed_kmh, h.wind_gust_kmh, h.cloud_cover_pct
+    `with latest as (
+       select id, model from forecast_runs
+       where location_id = $1 and observed_at = (select max(observed_at) from forecast_runs where location_id = $1)
+     )
+     select l.model, h.target_time, h.temperature_c, ending.precipitation_mm, h.wind_speed_kmh, ending.wind_gust_kmh, h.cloud_cover_pct
      from latest l join hourly_forecasts h on h.run_id = l.id
+     left join hourly_forecasts ending on ending.run_id = h.run_id and ending.target_time = h.target_time + interval '1 hour'
      where h.target_time >= $2 and h.target_time < $3 order by h.target_time, l.model`, [locationId, from, to]);
   return rows.map(r => ({
     model: r.model, time: r.target_time.toISOString(), temperature_c: r.temperature_c, precipitation_mm: r.precipitation_mm,
@@ -112,7 +127,7 @@ export async function modelHours(locationId: number, from: Date, to: Date): Prom
 export function consensusOf(hours: ModelHour[]): ConsensusHour[] {
   const byTime = new Map<string, ModelHour[]>();
   for (const hour of hours) byTime.set(hour.time, [...(byTime.get(hour.time) ?? []), hour]);
-  return [...byTime].map(([time, group]) => {
+  return [...byTime].sort(([a], [b]) => a.localeCompare(b)).map(([time, group]) => {
     const entry = { time, models: group.length } as ConsensusHour;
     for (const variable of VARIABLES) entry[variable] = summarize(group.map(h => h[variable]));
     return entry;
@@ -129,8 +144,9 @@ export async function runHours(locationId: number, from: Date, runs = 12): Promi
     `with recent as (
        select id, model, issued_at, row_number() over (partition by model order by issued_at desc) as n
        from forecast_runs where location_id = $1)
-     select r.model, r.issued_at, h.target_time, h.temperature_c, h.precipitation_mm, h.wind_speed_kmh, h.wind_gust_kmh, h.cloud_cover_pct
+     select r.model, r.issued_at, h.target_time, h.temperature_c, ending.precipitation_mm, h.wind_speed_kmh, ending.wind_gust_kmh, h.cloud_cover_pct
      from recent r join hourly_forecasts h on h.run_id = r.id
+     left join hourly_forecasts ending on ending.run_id = h.run_id and ending.target_time = h.target_time + interval '1 hour'
      where r.n <= $3 and h.target_time >= $2 order by r.issued_at, h.target_time`, [locationId, from, runs]);
   return rows.map(r => ({
     model: r.model, issuedAt: r.issued_at.toISOString(), time: r.target_time.toISOString(), temperature_c: r.temperature_c,

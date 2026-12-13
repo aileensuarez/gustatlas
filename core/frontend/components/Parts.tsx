@@ -1,11 +1,11 @@
 import { appPath } from '../../paths';
 import type { ReactNode } from 'react';
+import type { Level } from '../../backend/weather/series';
 import { stamp } from '../format';
 import Icon, { type IconName } from './Icon';
 
-type Level = 'low' | 'medium' | 'high';
-const words: Record<Level, string> = { low: 'Models agree', medium: 'Some disagreement', high: 'Models disagree' };
-const levelIcon: Record<Level, IconName> = { low: 'checkCircle', medium: 'activity', high: 'alert' };
+const words: Record<Level, string> = { low: 'Models agree', medium: 'Some disagreement', high: 'Models disagree', limited: 'Limited model data' };
+const levelIcon: Record<Level, IconName> = { low: 'checkCircle', medium: 'activity', high: 'alert', limited: 'info' };
 
 export function Agreement({ level }: { level: Level }) {
   return <span className={`chip level-${level}`}><Icon name={levelIcon[level]} size={14} />{words[level]}</span>;

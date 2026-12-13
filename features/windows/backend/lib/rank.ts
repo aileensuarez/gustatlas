@@ -1,3 +1,4 @@
+import { forecastIsStale } from '../../../../core/weather.ts';
 import { startOfHour } from '../../../../core/backend/weather/series.ts';
 import { consensusFor } from '../../../../core/backend/weather/live.ts';
 import type { Location } from '../../../../core/backend/weather/types.ts';
@@ -7,7 +8,10 @@ export type PlaceWindow = Window & { location: { id: number; slug: string; name:
 
 // The best windows for one place over the next `days` days.
 export async function windowsFor(place: Location, rules: Rules, days: number, search: Search): Promise<PlaceWindow[]> {
-  const from = startOfHour(new Date());
+  if (forecastIsStale(place)) return [];
+  const now = new Date();
+  const from = startOfHour(now);
+  if (from < now) from.setUTCHours(from.getUTCHours() + 1);
   const hours = await consensusFor(place, from, new Date(from.getTime() + days * 24 * 3_600_000));
   const scores = hours.map(h => scoreHour(h, rules, place));
   const location = { id: place.id, slug: place.slug, name: place.name, timezone: place.timezone };

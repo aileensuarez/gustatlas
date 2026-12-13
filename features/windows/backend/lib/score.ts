@@ -14,7 +14,7 @@ export type Rules = {
   light: Light;
 };
 
-export type Limit = 'wind' | 'gusts' | 'rain' | 'temperature' | 'cloud' | 'light';
+export type Limit = 'wind' | 'gusts' | 'rain' | 'temperature' | 'cloud' | 'light' | 'coverage';
 export type HourScore = { time: string; score: number; limit: Limit | null; level: Level };
 
 // 1 up to `ideal`, falling in a straight line to 0 at `limit`.
@@ -23,15 +23,27 @@ const ramp = (value: number, ideal: number, limit: number) => (value <= ideal ? 
 // 0 to 100 for one hour. The weakest factor counts most, so one bad thing (a gale) can't be averaged away.
 export function scoreHour(hour: ConsensusHour, rules: Rules, place: { latitude: number; longitude: number }): HourScore {
   const level = uncertainty(hour);
+  if (level === 'limited' || (rules.maxCloudPct !== null && (hour.cloud_cover_pct?.count ?? 0) < 2)) {
+    return { time: hour.time, score: 0, limit: 'coverage', level: 'limited' };
+  }
   if (!lightOk(rules.light, new Date(hour.time), place.latitude, place.longitude)) return { time: hour.time, score: 0, limit: 'light', level };
 
   const factors: Array<[Limit, number]> = [];
-  const wind = hour.wind_speed_kmh?.median;
-  const gust = hour.wind_gust_kmh?.median;
+  const wind = hour.wind_speed_kmh?.max;
+  const gust = hour.wind_gust_kmh?.max;
   const t = hour.temperature_c?.median;
   const rainMedian = hour.precipitation_mm?.median;
   const rainWorst = hour.precipitation_mm?.max;
-  const cloud = hour.cloud_cover_pct?.median;
+  const cloud = hour.cloud_cover_pct?.max;
+  // Explicit limits are eligibility rules. Use the highest model wind, gust, rain
+  // and cloud values so a more severe forecast cannot be hidden by the median.
+  if (wind !== undefined && wind > rules.maxWindKmh) return { time: hour.time, score: 0, limit: 'wind', level };
+  if (gust !== undefined && gust > rules.maxGustKmh) return { time: hour.time, score: 0, limit: 'gusts', level };
+  if (rainWorst !== undefined && (rules.maxPrecipMm === 0 ? rainWorst >= 0.05 : rainWorst > rules.maxPrecipMm)) {
+    return { time: hour.time, score: 0, limit: 'rain', level };
+  }
+  if (t !== undefined && (t < rules.tempMinC || t > rules.tempMaxC)) return { time: hour.time, score: 0, limit: 'temperature', level };
+  if (cloud !== undefined && rules.maxCloudPct !== null && cloud > rules.maxCloudPct) return { time: hour.time, score: 0, limit: 'cloud', level };
   if (wind !== undefined) factors.push(['wind', ramp(wind, rules.maxWindKmh * 0.5, rules.maxWindKmh)]);
   if (gust !== undefined) factors.push(['gusts', ramp(gust, rules.maxGustKmh * 0.5, rules.maxGustKmh)]);
   if (rainMedian !== undefined && rainWorst !== undefined) {
@@ -40,12 +52,8 @@ export function scoreHour(hour: ConsensusHour, rules: Rules, place: { latitude: 
     factors.push(['rain', rules.maxPrecipMm <= 0 ? (blended < 0.05 ? 1 : 0) : ramp(blended, 0, rules.maxPrecipMm)]);
   }
   if (t !== undefined) {
-    if (t < rules.tempMinC) factors.push(['temperature', Math.max(0, 1 - (rules.tempMinC - t) / 4) * 0.6]);
-    else if (t > rules.tempMaxC) factors.push(['temperature', Math.max(0, 1 - (t - rules.tempMaxC) / 4) * 0.6]);
-    else {
-      const reach = Math.max(rules.preferredTempC - rules.tempMinC, rules.tempMaxC - rules.preferredTempC, 1);
-      factors.push(['temperature', 1 - 0.4 * (Math.abs(t - rules.preferredTempC) / reach)]);
-    }
+    const reach = Math.max(rules.preferredTempC - rules.tempMinC, rules.tempMaxC - rules.preferredTempC, 1);
+    factors.push(['temperature', 1 - 0.4 * (Math.abs(t - rules.preferredTempC) / reach)]);
   }
   if (rules.maxCloudPct !== null && cloud !== undefined) factors.push(['cloud', ramp(cloud, rules.maxCloudPct * 0.6, rules.maxCloudPct)]);
   if (!factors.length) return { time: hour.time, score: 0, limit: null, level };
