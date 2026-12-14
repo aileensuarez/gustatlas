@@ -35,7 +35,7 @@ export default function Router({ initial }: { initial: State }) {
     let latest = 0;
     let shown = location.pathname + location.search;
 
-    async function show(url: URL, push: boolean) {
+    async function show(url: URL, push: boolean, showFocusRing: boolean) {
       const request = ++latest;
       try {
         const response = await fetch(url, { headers: { 'x-page': '1' } });
@@ -51,10 +51,13 @@ export default function Router({ initial }: { initial: State }) {
         const target = final.hash && document.getElementById(decodeURIComponent(final.hash.slice(1)));
         if (target) target.scrollIntoView();
         else if (push) window.scrollTo(0, 0);
-        // Tell keyboard and screen-reader users that the content changed.
+        // Move focus into the new page. WebKit can show a focus ring even after a pointer click.
         const main = document.querySelector('main');
-        main?.setAttribute('tabindex', '-1');
-        main?.focus({ preventScroll: true });
+        if (main) {
+          main.tabIndex = -1;
+          main.classList.toggle('route-focus-quiet', !showFocusRing);
+          main.focus({ preventScroll: true });
+        }
       } catch {
         if (request === latest) location.assign(url);
       }
@@ -68,15 +71,21 @@ export default function Router({ initial }: { initial: State }) {
       if (url.origin !== location.origin || url.pathname.startsWith(basePath + '/api/') || (basePath && url.pathname !== basePath && !url.pathname.startsWith(basePath + '/'))) return;
       if (url.hash && url.pathname + url.search === shown) return; // same page: let the browser scroll
       event.preventDefault();
-      show(url, url.href !== location.href);
+      show(url, url.href !== location.href, event.detail === 0);
     }
     function onBack() {
-      if (location.pathname + location.search !== shown) show(new URL(location.href), false);
+      if (location.pathname + location.search !== shown) show(new URL(location.href), false, false);
     }
 
+    function onFocusOut(event: FocusEvent) {
+      if (event.target instanceof HTMLElement) event.target.classList.remove('route-focus-quiet');
+    }
+
+    document.addEventListener('focusout', onFocusOut);
     document.addEventListener('click', onClick);
     window.addEventListener('popstate', onBack);
     return () => {
+      document.removeEventListener('focusout', onFocusOut);
       document.removeEventListener('click', onClick);
       window.removeEventListener('popstate', onBack);
     };

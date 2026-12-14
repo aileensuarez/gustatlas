@@ -23,7 +23,7 @@ export default function PublicShell({ name, links, current, header, footer, chil
           {header}
         </nav>
       </header>
-      <main id="content" className="page">{children}</main>
+      <main id="content" className="page" tabIndex={-1}>{children}</main>
       <footer className="foot">
         {footer}
         <div className="foot-inner">
