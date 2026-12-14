@@ -12,7 +12,10 @@ async function extra(): Promise<string[]> {
 
 export async function sitemap() {
   const listed = !allowsIndexing(site.url, site.mode) ? [] : [...pages.filter(p => p.indexable && !p.path.includes('[')).map(p => p.path), ...(await extra())];
-  const urls = listed.map(path => `<url><loc>${absoluteUrl(path, site.url)}</loc></url>`).join('');
+  const urls = listed.map(path => {
+    const lastmod = path === '/' ? '<lastmod>2026-12-13</lastmod>' : '';
+    return `<url><loc>${absoluteUrl(path, site.url)}</loc>${lastmod}</url>`;
+  }).join('');
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`;
 }
 
