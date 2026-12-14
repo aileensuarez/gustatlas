@@ -33,6 +33,9 @@ if (dev) {
     }
   });
 } else {
+  mounted.get('/.well-known/security.txt', (_req, res) => {
+    res.sendFile(resolve('dist/client/.well-known/security.txt'), { dotfiles: 'allow' });
+  });
   mounted.use(express.static('dist/client', { index: false }));
   const { handler } = await import(pathToFileURL(resolve('dist/server/handler.js')).href);
   mounted.use(handler(readFileSync('dist/client/index.html', 'utf8')));
