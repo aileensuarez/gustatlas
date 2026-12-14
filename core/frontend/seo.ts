@@ -16,7 +16,7 @@ export function structuredData(state: { route: string; data: unknown }, path: st
         '@type': 'WebApplication', name: site.name, url: at('/'), description: site.description, applicationCategory: 'WeatherApplication',
         operatingSystem: 'Any', browserRequirements: 'Requires JavaScript', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         creator: {
-          '@type': 'Person', '@id': 'https://aileensuarez.dev/#person', name: 'Aileen Suarez', url: 'https://aileensuarez.dev/',
+          '@type': 'Person', '@id': 'https://aileensuarez.dev/#person', name: 'Aileen Suarez', alternateName: 'Ai Suarez', url: 'https://aileensuarez.dev/',
           sameAs: ['https://www.linkedin.com/in/aileensuarez/', 'https://github.com/aileensuarez'],
         },
         isBasedOn: 'https://github.com/codigoai-dev/starter-project-pern',
