@@ -1,0 +1,18 @@
+# GustAtlas
+
+> A CodigoAi demo by Aileen Suarez for comparing hourly weather forecasts from multiple models.
+
+GustAtlas uses Open-Meteo data from ECMWF IFS, NOAA GFS, DWD ICON and Environment Canada GEM. Model spread describes disagreement among available forecasts. It does not measure forecast accuracy or represent a probability. Freshness refers to when GustAtlas fetched usable data.
+
+## Main pages
+
+- [Weather overview](https://gustatlas.codigoai.dev/): Compare hourly forecast summaries and see current model agreement.
+- [Tracked locations](https://gustatlas.codigoai.dev/locations): Browse maintained places and open their forecasts.
+- [Forecast models](https://gustatlas.codigoai.dev/models): Compare model values and see where predictions differ.
+- [Outdoor weather windows](https://gustatlas.codigoai.dev/windows): Find hours that meet configured activity limits and data coverage requirements.
+- [Forecast drift](https://gustatlas.codigoai.dev/drift): Compare predictions for the same forecast hour across saved fetches.
+- [About the data](https://gustatlas.codigoai.dev/about): Forecast sources, freshness, method and privacy.
+
+## Engineering
+
+- [Comparing weather forecast models with PERN](https://codigoai.dev/notes/comparing-weather-forecast-models-with-pern): Data ingestion, forecast comparisons and the architecture of the demo.
