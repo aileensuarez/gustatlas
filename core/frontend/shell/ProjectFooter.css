@@ -1,0 +1,92 @@
+.project-footer-layout {
+  --footer-heading: var(--ink, var(--fg, var(--text)));
+  --footer-link: var(--accent, var(--mint));
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 4vw, 2.75rem) clamp(1rem, 4vw, 2rem);
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) minmax(0, 3fr);
+  align-items: start;
+  gap: clamp(1.25rem, 5vw, 4rem);
+  color: var(--muted);
+  font-size: .9rem;
+  text-align: start;
+}
+
+.foot .project-footer-layout p {
+  display: block;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.project-footer-name {
+  color: var(--footer-heading);
+  font-size: 1.3rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.foot .project-footer-layout .project-footer-copyright { margin-block-start: .5rem; }
+
+.project-footer-layout .project-footer-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem clamp(.75rem, 2vw, 2rem);
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.project-footer-group { min-width: 0; }
+
+.project-footer-group h2 {
+  margin: 0 0 .4rem;
+  color: var(--footer-heading);
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.project-footer-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-footer-layout .project-footer-nav a[href] {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2rem;
+  color: var(--footer-link);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  text-underline-offset: .2em;
+}
+
+.project-footer-layout .project-footer-nav a[href]:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
+.project-footer-layout .project-footer-nav a[href]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: .2rem;
+}
+
+.project-footer-group svg { flex: 0 0 1rem; }
+
+@media (max-width: 48rem) {
+  .project-footer-layout { grid-template-columns: minmax(0, 1fr); }
+  .project-footer-layout .project-footer-nav a[href] { min-height: 44px; }
+}
+
+@media (max-width: 35rem) {
+  .project-footer-layout .project-footer-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project-footer-group:first-child { grid-row: span 2; }
+}

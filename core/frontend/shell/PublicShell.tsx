@@ -1,3 +1,4 @@
+import ProjectFooter from './ProjectFooter';
 import CopyrightYear from '../components/CopyrightYear';
 import { appPath } from '../../paths';
 import type { ReactNode } from 'react';
@@ -26,19 +27,18 @@ export default function PublicShell({ name, links, current, header, footer, chil
       <main id="content" className="page" tabIndex={-1}>{children}</main>
       <footer className="foot">
         {footer}
-        <div className="foot-inner">
-          <p>© <CopyrightYear initialYear={new Date().getFullYear()} /> {name}</p>
-          <div className="foot-attribution">
-        <p className="foot-credit">Built by <a href="https://aileensuarez.dev">Aileen Suarez</a><span aria-hidden="true">·</span><a href="https://codigoai.dev">CodigoAi</a><span aria-hidden="true">·</span><a href="https://github.com/aileensuarez/gustatlas" target="_blank" rel="noopener noreferrer">Source ↗<span className="sr-only"> (opens in a new tab)</span></a></p>
-        <nav className="project-links" aria-label="Footer">
-              <a href="https://codigoai.dev/projects">All projects</a>
-              <a href="https://codigoai.dev/notes/comparing-weather-forecast-models-with-pern">Engineering notes</a>
-              <a href={appPath("/about")}>About the data</a>
-              <a href={appPath("/about#privacy")}>Privacy</a>
-              <a href="https://codigoai.dev/contact?project=gustatlas">Contact engineer</a>
-            </nav>
-          </div>
-        </div>
+        <ProjectFooter
+          name={name}
+          year={<CopyrightYear initialYear={new Date().getFullYear()} />}
+          projectId="gustatlas"
+          notesPath="/notes/comparing-weather-forecast-models-with-pern"
+          about={{ label: "About the data", href: appPath("/about") }}
+          privacyHref={appPath("/about#privacy")}
+          projectLinks={[
+            { label: "Forecast locations", href: appPath("/locations") },
+          ]}
+          sourceHref="https://github.com/aileensuarez/gustatlas"
+        />
       </footer>
     </>
   );

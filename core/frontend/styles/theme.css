@@ -57,7 +57,6 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .page > * { min-width: 0; }
 
 .foot { border-top: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: .88rem; }
-.foot-inner { max-width: 76rem; margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 2rem); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; }
 .foot strong { color: var(--ink); }
 
 /* ---------- page header ---------- */
@@ -186,22 +185,3 @@ label.inline select { width: auto; min-height: 2.2rem; padding-block: .25rem; }
 /* keep the starter's base layout rules from leaking into the redesigned shell */
 .bar nav { flex-wrap: nowrap; }
 .foot p { max-width: none; margin: 0; padding: 0; display: block; }
-
-/* Public author and source attribution. */
-.foot-attribution { display: grid; gap: .75rem; margin-inline-start: auto; text-align: right; }
-.foot .foot-credit { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .5rem 1rem; }
-
-.foot .project-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: .5rem 1rem;
-}
-@media (max-width: 48rem) {
-  .foot-inner { display: grid; justify-items: center; justify-content: center; gap: 1rem; text-align: center; }
-  .foot-attribution { margin-inline-start: 0; justify-items: center; text-align: center; }
-  .foot .foot-credit { display: block; }
-  .foot-credit > span[aria-hidden] { margin-inline: .5em; }
-  .foot .project-links { justify-content: center; row-gap: .25rem; }
-  .foot .project-links a { display: inline-flex; align-items: center; min-height: 44px; }
-}

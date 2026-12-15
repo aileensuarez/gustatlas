@@ -77,4 +77,6 @@ Project rules for agents are in `AGENTS.md`.
 
 Security headers cover pages, APIs, static assets and errors. The production CSP permits same-origin scripts, styles and browser requests, plus inline style attributes for score graphics. Development also permits Vite's inline scripts/styles and WebSocket connection. Geolocation remains available to this origin; camera and microphone are disabled. HTTPS requests get one-year HSTS when Express recognises the secure connection. Set `TRUST_PROXY=loopback` only behind a trusted loopback TLS proxy forwarding the original protocol. HSTS does not automatically cover other subdomains, and cross-origin isolation is not required by this application.
 
+The shared public footer is rendered by `core/frontend/shell/ProjectFooter.tsx` on all public pages. It groups project links, the CodigoAi portfolio and Aileen’s profiles.
+
 The footer’s Contact engineer link opens [CodigoAi’s enquiry form](https://codigoai.dev/contact?project=gustatlas) with GustAtlas preselected. Form handling remains on CodigoAi; no contact form or email configuration is copied into this application.
