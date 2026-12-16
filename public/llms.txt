@@ -15,4 +15,4 @@ GustAtlas uses Open-Meteo data from ECMWF IFS, NOAA GFS, DWD ICON and Environmen
 
 ## Engineering
 
-- [Comparing weather forecast models with PERN](https://codigoai.dev/notes/comparing-weather-forecast-models-with-pern): Data ingestion, forecast comparisons and the architecture of the demo.
+- [How I Built a Multi-Model Weather Forecast App](https://codigoai.dev/notes/building-a-multi-model-weather-forecast-app): Data ingestion, forecast comparisons and the architecture of the demo.

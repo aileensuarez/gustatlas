@@ -31,7 +31,7 @@ export default function PublicShell({ name, links, current, header, footer, chil
           name={name}
           year={<CopyrightYear initialYear={new Date().getFullYear()} />}
           projectId="gustatlas"
-          notesPath="/notes/comparing-weather-forecast-models-with-pern"
+          notesPath="/notes/building-a-multi-model-weather-forecast-app"
           about={{ label: "About the data", href: appPath("/about") }}
           privacyHref={appPath("/about#privacy")}
           projectLinks={[

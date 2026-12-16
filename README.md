@@ -63,7 +63,7 @@ Forecasts by Open-Meteo.com, licensed CC BY 4.0, free for non-commercial use (sh
 
 Derived from [CodigoAi’s PERN starter](https://github.com/codigoai-dev/starter-project-pern), with the original Git history retained. [PERN starter details](https://codigoai.dev/library/stacks/pern). Built by [Aileen Suarez](https://aileensuarez.dev).
 
-Public source: [GustAtlas on GitHub](https://github.com/aileensuarez/gustatlas). [Try the multi-model weather demo](https://gustatlas.codigoai.dev) or read the [engineering notes](https://codigoai.dev/notes/comparing-weather-forecast-models-with-pern).
+Public source: [GustAtlas on GitHub](https://github.com/aileensuarez/gustatlas). [Try the multi-model weather demo](https://gustatlas.codigoai.dev) or read the [GustAtlas case study](https://codigoai.dev/notes/building-a-multi-model-weather-forecast-app).
 
 Set `SITE_URL` to the domain origin and `SITE_MODE=public` when publishing. Maintained location pages are indexable; custom locations and personal/filter tools are excluded. Metadata, social cards, structured data and sitemap URLs are server-rendered. Localhost and `.test` previews remain noindex automatically.
 
